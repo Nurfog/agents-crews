@@ -1,0 +1,57 @@
+{% load static %}
+<div class="flex {% if msg.role == 'user' %}justify-end{% endif %}">
+    <div class="max-w-[75%] rounded-lg px-4 py-2 text-sm
+        {% if msg.role == 'user' %}
+            bg-indigo-600 text-white
+        {% else %}
+            bg-gray-100 text-gray-800
+        {% endif %}
+        {% if msg.status == 'processing' %}animate-pulse{% endif %}">
+
+        <!-- Estado: Procesando -->
+        {% if msg.status == 'processing' %}
+            <p class="text-gray-500 italic">🤔 Pensando...</p>
+            {% if msg.thinking %}
+            <div class="mt-2 border-t pt-2">
+                <details open>
+                    <summary class="text-xs text-gray-500 cursor-pointer hover:text-gray-700">
+                        🧠 Ver razonamiento
+                    </summary>
+                    <pre class="mt-1 text-xs text-gray-600 whitespace-pre-wrap max-h-60 overflow-y-auto">{{ msg.thinking }}</pre>
+                </details>
+            </div>
+            {% endif %}
+            <!-- Polling: recarga este mensaje cada 1.5s mientras procesa -->
+            <div hx-get="{% url 'chat_message_poll' crew_pk session_pk msg.id %}"
+                 hx-trigger="every 1.5s"
+                 hx-target="closest .flex"
+                 hx-swap="outerHTML">
+            </div>
+
+        <!-- Estado: Completado -->
+        {% elif msg.status == 'completed' %}
+            <p class="whitespace-pre-wrap">{{ msg.content }}</p>
+            {% if msg.thinking %}
+            <div class="mt-2 border-t pt-2">
+                <details>
+                    <summary class="text-xs text-gray-400 cursor-pointer hover:text-gray-600">
+                        🧠 Mostrar razonamiento
+                    </summary>
+                    <pre class="mt-1 text-xs text-gray-500 whitespace-pre-wrap max-h-60 overflow-y-auto">{{ msg.thinking }}</pre>
+                </details>
+            </div>
+            {% endif %}
+
+        <!-- Estado: Error -->
+        {% elif msg.status == 'error' %}
+            <p class="text-red-600">{{ msg.content }}</p>
+
+        {% else %}
+            <p>{{ msg.content }}</p>
+        {% endif %}
+
+        <p class="text-xs mt-1 {% if msg.role == 'user' %}text-indigo-200{% else %}text-gray-400{% endif %}">
+            {{ msg.created_at|date:"H:i" }}
+        </p>
+    </div>
+</div>

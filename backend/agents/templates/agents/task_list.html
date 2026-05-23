@@ -1,0 +1,36 @@
+{% extends "agents/base.html" %}
+{% block title %}Tareas - Agentes IA{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Tareas</h1>
+    <a href="{% url 'task_create' %}" class="bg-indigo-600 text-white px-4 py-2 rounded text-sm hover:bg-indigo-700">+ Tarea</a>
+</div>
+<div class="space-y-3">
+    {% for task in tasks %}
+    <div class="bg-white rounded-lg shadow border p-4 flex justify-between items-start">
+        <div class="flex-1">
+            <div class="flex items-center gap-3">
+                <h2 class="font-semibold">{{ task.name }}</h2>
+                {% if task.agent %}
+                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">{{ task.agent.name }}</span>
+                {% endif %}
+            </div>
+            <p class="text-sm text-gray-600 mt-1">{{ task.description|truncatewords:40 }}</p>
+        </div>
+        <div class="flex gap-2 ml-4 shrink-0">
+            <a href="{% url 'task_edit' task.id %}" class="text-yellow-600 hover:text-yellow-800 text-sm">Editar</a>
+            <form method="POST" action="{% url 'task_delete' task.id %}" class="inline"
+                  hx-post="{% url 'task_delete' task.id %}" hx-confirm="¿Eliminar esta tarea?" hx-target="body">
+                {% csrf_token %}
+                <button class="text-red-600 hover:text-red-800 text-sm">Eliminar</button>
+            </form>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-12 text-gray-400">
+        <p>No hay tareas creadas aún.</p>
+        <a href="{% url 'task_create' %}" class="text-indigo-600 hover:underline mt-2 inline-block">Crear la primera</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

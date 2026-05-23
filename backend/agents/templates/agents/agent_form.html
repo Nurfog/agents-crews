@@ -1,0 +1,63 @@
+{% extends "agents/base.html" %}
+{% block title %}{% if agent %}Editar{% else %}Nuevo{% endif %} Agente - Agentes IA{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">{% if agent %}Editar: {{ agent.name }}{% else %}Nuevo Agente{% endif %}</h1>
+    <form method="POST" class="bg-white rounded-lg shadow border p-6 space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Nombre</label>
+            <input type="text" name="name" value="{{ agent.name|default:'' }}" required class="w-full border rounded p-2 mt-1">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Rol</label>
+            <input type="text" name="role" value="{{ agent.role|default:'' }}" required class="w-full border rounded p-2 mt-1">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Objetivo (Goal)</label>
+            <textarea name="goal" required class="w-full border rounded p-2 mt-1" rows="3">{{ agent.goal|default:'' }}</textarea>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Historia (Backstory)</label>
+            <textarea name="backstory" class="w-full border rounded p-2 mt-1" rows="3">{{ agent.backstory|default:'' }}</textarea>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">LLM</label>
+            <select name="llm_config" class="w-full border rounded p-2 mt-1">
+                <option value="">-- Default Ollama --</option>
+                {% for llm in llms %}
+                <option value="{{ llm.id }}" {% if agent and agent.llm_config_id|stringformat:'s' == llm.id|stringformat:'s' %}selected{% endif %}>
+                    {{ llm.name }} ({{ llm.provider }}/{{ llm.model }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Herramientas</label>
+            <select name="tools" multiple class="w-full border rounded p-2 mt-1 h-24">
+                {% for tool in tools %}
+                <option value="{{ tool.id }}"
+                    {% if tool.id|stringformat:'s' in selected_tools %}selected{% endif %}>
+                    {{ tool.name }} ({{ tool.tool_type }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Máx iteraciones</label>
+            <input type="number" name="max_iter" value="{{ agent.max_iter|default:'25' }}" class="w-full border rounded p-2 mt-1">
+        </div>
+        <div class="flex gap-4">
+            <label class="flex items-center gap-2"><input type="checkbox" name="verbose" {% if agent.verbose or not agent %}checked{% endif %}><span class="text-sm">Verbose</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" name="allow_delegation" {% if agent.allow_delegation %}checked{% endif %}><span class="text-sm">Permitir delegación</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" name="memory" {% if agent.memory %}checked{% endif %}><span class="text-sm">Memoria</span></label>
+        </div>
+        <div class="flex gap-3 pt-4">
+            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
+                {% if agent %}Guardar Cambios{% else %}Crear Agente{% endif %}
+            </button>
+            <a href="{% url 'agent_list' %}" class="text-gray-600 px-4 py-2 rounded border hover:bg-gray-50">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

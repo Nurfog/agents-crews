@@ -1,0 +1,33 @@
+{% extends "agents/base.html" %}
+{% block title %}LLMs - Agentes IA{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Configuraciones de LLM</h1>
+    <a href="{% url 'llm_create' %}" class="bg-indigo-600 text-white px-4 py-2 rounded text-sm hover:bg-indigo-700">+ LLM</a>
+</div>
+<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {% for llm in llms %}
+    <div class="bg-white rounded-lg shadow border p-4 flex flex-col justify-between">
+        <div>
+            <h2 class="font-semibold">{{ llm.name }}</h2>
+            <p class="text-sm text-gray-600">{{ llm.get_provider_display }} / {{ llm.model }}</p>
+            {% if llm.base_url %}<p class="text-xs text-gray-400 mt-1 truncate">{{ llm.base_url }}</p>{% endif %}
+            <p class="text-xs text-gray-400 mt-1">Temp: {{ llm.temperature }} | Max tokens: {{ llm.max_tokens|default:"N/A" }}</p>
+        </div>
+        <div class="flex gap-2 mt-4 pt-3 border-t">
+            <a href="{% url 'llm_edit' llm.id %}" class="text-yellow-600 hover:text-yellow-800 text-sm">Editar</a>
+            <form method="POST" action="{% url 'llm_delete' llm.id %}" class="inline"
+                  hx-post="{% url 'llm_delete' llm.id %}" hx-confirm="¿Eliminar esta config de LLM?" hx-target="body">
+                {% csrf_token %}
+                <button class="text-red-600 hover:text-red-800 text-sm">Eliminar</button>
+            </form>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12 text-gray-400">
+        <p>No hay configuraciones de LLM aún.</p>
+        <a href="{% url 'llm_create' %}" class="text-indigo-600 hover:underline mt-2 inline-block">Crear la primera</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

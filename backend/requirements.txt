@@ -1,0 +1,8 @@
+django>=5.0,<6.0
+django-htmx
+django-cors-headers
+python-decouple
+psycopg2-binary
+httpx
+gunicorn
+celery[redis]

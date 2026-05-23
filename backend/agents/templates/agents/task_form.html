@@ -1,0 +1,54 @@
+{% extends "agents/base.html" %}
+{% block title %}{% if task %}Editar{% else %}Nueva{% endif %} Tarea - Agentes IA{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">{% if task %}Editar: {{ task.name }}{% else %}Nueva Tarea{% endif %}</h1>
+    <form method="POST" class="bg-white rounded-lg shadow border p-6 space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Nombre</label>
+            <input type="text" name="name" value="{{ task.name|default:'' }}" required class="w-full border rounded p-2 mt-1">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Descripción</label>
+            <textarea name="description" required class="w-full border rounded p-2 mt-1" rows="4">{{ task.description|default:'' }}</textarea>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Resultado esperado</label>
+            <textarea name="expected_output" class="w-full border rounded p-2 mt-1" rows="3">{{ task.expected_output|default:'' }}</textarea>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Agente asignado</label>
+            <select name="agent" class="w-full border rounded p-2 mt-1">
+                <option value="">-- Sin asignar --</option>
+                {% for agent in agents %}
+                <option value="{{ agent.id }}" {% if task and task.agent_id|stringformat:'s' == agent.id|stringformat:'s' %}selected{% endif %}>
+                    {{ agent.name }} - {{ agent.role }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Herramientas adicionales</label>
+            <select name="tools" multiple class="w-full border rounded p-2 mt-1 h-24">
+                {% for tool in tools %}
+                <option value="{{ tool.id }}"
+                    {% if tool.id|stringformat:'s' in selected_tools %}selected{% endif %}>
+                    {{ tool.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Contexto adicional</label>
+            <textarea name="context" class="w-full border rounded p-2 mt-1" rows="2">{{ task.context|default:'' }}</textarea>
+        </div>
+        <div class="flex gap-3 pt-4">
+            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
+                {% if task %}Guardar Cambios{% else %}Crear Tarea{% endif %}
+            </button>
+            <a href="{% url 'task_list' %}" class="text-gray-600 px-4 py-2 rounded border hover:bg-gray-50">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "agents/base.html" %}
+{% block title %}Chat: {{ crew.name }} - Agentes IA{% endblock %}
+
+{% block content %}
+<div class="flex gap-4 h-[calc(100vh-7rem)]">
+    <!-- Sidebar con sesiones -->
+    <div class="w-64 shrink-0 bg-white rounded-lg shadow border p-3 flex flex-col">
+        <div class="flex justify-between items-center mb-3">
+            <h2 class="font-semibold text-sm text-gray-700">Chats</h2>
+            <a href="{% url 'chat_session_new' crew.id %}"
+               class="text-indigo-600 text-sm hover:text-indigo-800">+ Nuevo</a>
+        </div>
+        <div class="space-y-1 overflow-y-auto flex-1">
+            {% for s in sessions %}
+            <a href="{% url 'crew_chat_session' crew.id s.id %}"
+               class="block text-sm p-2 rounded {% if s.id == session.id %}bg-indigo-100 text-indigo-800{% else %}text-gray-600 hover:bg-gray-100{% endif %} truncate">
+                {{ s.title }}
+            </a>
+            {% endfor %}
+        </div>
+        <div class="pt-3 border-t mt-3">
+            <a href="{% url 'crew_detail' crew.id %}" class="text-xs text-gray-500 hover:text-gray-700">
+                &larr; Volver al crew
+            </a>
+        </div>
+    </div>
+
+    <!-- Área de chat -->
+    <div class="flex-1 bg-white rounded-lg shadow border flex flex-col">
+        <!-- Encabezado -->
+        <div class="px-4 py-3 border-b bg-gray-50 rounded-t-lg">
+            <h3 class="font-semibold text-gray-800">{{ crew.name }}</h3>
+            <p class="text-xs text-gray-500">Proceso: {{ crew.get_process_display }} | {{ crew.agents.count }} agente{{ crew.agents.count|pluralize:'s' }}</p>
+        </div>
+
+        <!-- Mensajes -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3">
+            {% include "agents/_chat_messages.html" %}
+        </div>
+
+        <!-- Input -->
+        <div class="border-t p-3 bg-gray-50 rounded-b-lg">
+            <form method="POST"
+                  action="{% url 'chat_send' crew.id session.id %}"
+                  hx-post="{% url 'chat_send' crew.id session.id %}"
+                  hx-target="#chat-messages"
+                  hx-swap="innerHTML"
+                  hx-indicator="#chat-spinner"
+                  class="flex gap-2">
+                {% csrf_token %}
+                <input type="text" name="message" required autofocus
+                       placeholder="Escribe tu mensaje..."
+                       class="flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700">
+                    Enviar
+                </button>
+                <span id="chat-spinner" class="htmx-indicator self-center text-gray-400 text-sm">Pensando...</span>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

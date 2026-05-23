@@ -1,0 +1,36 @@
+{% extends "agents/base.html" %}
+{% block title %}{% if tool %}Editar{% else %}Nueva{% endif %} Herramienta - Agentes IA{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">{% if tool %}Editar: {{ tool.name }}{% else %}Nueva Herramienta{% endif %}</h1>
+    <form method="POST" class="bg-white rounded-lg shadow border p-6 space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Nombre</label>
+            <input type="text" name="name" value="{{ tool.name|default:'' }}" required class="w-full border rounded p-2 mt-1">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Tipo</label>
+            <select name="tool_type" class="w-full border rounded p-2 mt-1">
+                <option value="opencode" {% if tool.tool_type == 'opencode' %}selected{% endif %}>OpenCode API</option>
+                <option value="web_search" {% if tool.tool_type == 'web_search' %}selected{% endif %}>Búsqueda Web</option>
+                <option value="custom" {% if tool.tool_type == 'custom' %}selected{% endif %}>Personalizado</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Descripción</label>
+            <textarea name="description" class="w-full border rounded p-2 mt-1" rows="2">{{ tool.description|default:'' }}</textarea>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Configuración (JSON)</label>
+            <textarea name="config" class="w-full border rounded p-2 mt-1 font-mono text-sm" rows="4">{% if tool %}{{ config_json }}{% else %}{"api_url": "http://localhost:3000/api/opencode"}{% endif %}</textarea>
+        </div>
+        <div class="flex gap-3 pt-4">
+            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
+                {% if tool %}Guardar Cambios{% else %}Crear Herramienta{% endif %}
+            </button>
+            <a href="{% url 'tool_list' %}" class="text-gray-600 px-4 py-2 rounded border hover:bg-gray-50">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "agents/base.html" %}
+{% block title %}Herramientas - Agentes IA{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Herramientas</h1>
+    <a href="{% url 'tool_create' %}" class="bg-indigo-600 text-white px-4 py-2 rounded text-sm hover:bg-indigo-700">+ Herramienta</a>
+</div>
+<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {% for tool in tools %}
+    <div class="bg-white rounded-lg shadow border p-4 flex flex-col justify-between">
+        <div>
+            <h2 class="font-semibold">{{ tool.name }}</h2>
+            <p class="text-sm text-gray-600">{{ tool.get_tool_type_display }}</p>
+            {% if tool.description %}<p class="text-xs text-gray-400 mt-1">{{ tool.description|truncatewords:20 }}</p>{% endif %}
+        </div>
+        <div class="flex gap-2 mt-4 pt-3 border-t">
+            <a href="{% url 'tool_edit' tool.id %}" class="text-yellow-600 hover:text-yellow-800 text-sm">Editar</a>
+            <form method="POST" action="{% url 'tool_delete' tool.id %}" class="inline"
+                  hx-post="{% url 'tool_delete' tool.id %}" hx-confirm="¿Eliminar esta herramienta?" hx-target="body">
+                {% csrf_token %}
+                <button class="text-red-600 hover:text-red-800 text-sm">Eliminar</button>
+            </form>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12 text-gray-400">
+        <p>No hay herramientas creadas aún.</p>
+        <a href="{% url 'tool_create' %}" class="text-indigo-600 hover:underline mt-2 inline-block">Crear la primera</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

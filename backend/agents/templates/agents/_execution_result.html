@@ -1,0 +1,40 @@
+<div class="border rounded p-4 mt-4
+    {% if execution.status == 'completed' %}bg-green-50 border-green-200
+    {% elif execution.status == 'failed' %}bg-red-50 border-red-200
+    {% else %}bg-yellow-50 border-yellow-200{% endif %}">
+    <div class="flex justify-between items-center mb-2">
+        <span class="font-semibold
+            {% if execution.status == 'completed' %}text-green-700
+            {% elif execution.status == 'failed' %}text-red-700
+            {% else %}text-yellow-700{% endif %}">
+            {% if execution.status == 'running' %}
+                ⏳ {{ execution.get_status_display }}
+            {% elif execution.status == 'pending' %}
+                ⏳ Iniciando...
+            {% else %}
+                {{ execution.get_status_display }}
+            {% endif %}
+        </span>
+        {% if execution.duration_ms %}
+        <span class="text-sm text-gray-500">{{ execution.duration_ms }}ms</span>
+        {% endif %}
+    </div>
+    {% if execution.result %}
+    <pre class="text-sm bg-white p-3 rounded border overflow-x-auto whitespace-pre-wrap">{{ execution.result }}</pre>
+    {% endif %}
+    {% if execution.error %}
+    <pre class="text-sm bg-red-50 p-3 rounded border border-red-200 text-red-700 mt-2">{{ execution.error }}</pre>
+    {% endif %}
+    {% if execution.status == 'running' or execution.status == 'pending' %}
+    <div class="flex items-center gap-2 text-sm text-gray-500 mt-2">
+        <div class="animate-spin h-4 w-4 border-2 border-indigo-500 border-t-transparent rounded-full"></div>
+        <span>Procesando...</span>
+    </div>
+    <!-- Polling cada 2s mientras esté en ejecución -->
+    <div hx-get="{% url 'execution_poll' execution.id %}"
+         hx-trigger="every 2s"
+         hx-target="closest .border"
+         hx-swap="outerHTML">
+    </div>
+    {% endif %}
+</div>

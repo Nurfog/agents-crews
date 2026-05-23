@@ -1,0 +1,8 @@
+{% for msg in session.messages.all %}
+    {% include "agents/_chat_message.html" with msg=msg crew_pk=crew.id session_pk=session.id %}
+{% empty %}
+<div class="text-center py-12 text-gray-400">
+    <p class="text-lg">Inicia una conversación</p>
+    <p class="text-sm mt-1">Escribe un mensaje para empezar a hablar con el crew</p>
+</div>
+{% endfor %}

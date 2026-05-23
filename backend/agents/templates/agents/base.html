@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Agentes IA{% endblock %}</title>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-indigo-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <a href="{% url 'index' %}" class="font-bold text-xl">🤖 Agentes IA</a>
+            <div class="flex gap-4 text-sm items-center">
+                <a href="{% url 'orquestador' %}" class="font-semibold text-green-300 hover:text-green-200">🧠 Orquestador</a>
+                <span class="text-indigo-400">|</span>
+                <a href="{% url 'llm_list' %}" class="hover:text-indigo-200">LLMs</a>
+                <a href="{% url 'tool_list' %}" class="hover:text-indigo-200">Herramientas</a>
+                <a href="{% url 'agent_list' %}" class="hover:text-indigo-200">Agentes</a>
+                <a href="{% url 'task_list' %}" class="hover:text-indigo-200">Tareas</a>
+                <a href="{% url 'index' %}" class="hover:text-indigo-200">Crews</a>
+            </div>
+            </div>
+        </div>
+    </nav>
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

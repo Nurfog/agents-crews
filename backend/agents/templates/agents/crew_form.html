@@ -1,0 +1,76 @@
+{% extends "agents/base.html" %}
+{% block title %}{% if crew %}Editar{% else %}Nuevo{% endif %} Crew - Agentes IA{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">
+        {% if crew %}Editar Crew: {{ crew.name }}{% else %}Nuevo Crew{% endif %}
+    </h1>
+
+    <form method="POST" class="bg-white rounded-lg shadow border p-6 space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Nombre</label>
+            <input type="text" name="name" value="{{ crew.name|default:'' }}" required
+                   class="w-full border rounded p-2 mt-1">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Proceso</label>
+            <select name="process" class="w-full border rounded p-2 mt-1">
+                <option value="sequential" {% if crew.process == 'sequential' %}selected{% endif %}>Secuencial</option>
+                <option value="hierarchical" {% if crew.process == 'hierarchical' %}selected{% endif %}>Jerárquico</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">LLM del Manager (solo jerárquico)</label>
+            <select name="manager_llm" class="w-full border rounded p-2 mt-1">
+                <option value="">-- Default Ollama --</option>
+                {% for llm in llms %}
+                <option value="{{ llm.id }}"
+                    {% if crew and crew.manager_llm_id|stringformat:'s' == llm.id|stringformat:'s' %}selected{% endif %}>
+                    {{ llm.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Agentes</label>
+            <select name="agents" multiple class="w-full border rounded p-2 mt-1 h-32">
+                {% for agent in agents %}
+                <option value="{{ agent.id }}"
+                    {% if agent.id|stringformat:'s' in selected_agents %}selected{% endif %}>
+                    {{ agent.name }} - {{ agent.role }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Tareas</label>
+            <select name="tasks" multiple class="w-full border rounded p-2 mt-1 h-32">
+                {% for task in tasks %}
+                <option value="{{ task.id }}"
+                    {% if task.id|stringformat:'s' in selected_tasks %}selected{% endif %}>
+                    {{ task.name }} {% if task.agent %}({{ task.agent.name }}){% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="flex gap-4">
+            <label class="flex items-center gap-2">
+                <input type="checkbox" name="verbose" {% if crew.verbose or not crew %}checked{% endif %}>
+                <span class="text-sm">Verbose</span>
+            </label>
+            <label class="flex items-center gap-2">
+                <input type="checkbox" name="planning" {% if crew.planning %}checked{% endif %}>
+                <span class="text-sm">Planning</span>
+            </label>
+        </div>
+        <div class="flex gap-3 pt-4">
+            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
+                {% if crew %}Guardar{% else %}Crear Crew{% endif %}
+            </button>
+            <a href="{% url 'index' %}" class="text-gray-600 px-4 py-2 rounded border hover:bg-gray-50">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

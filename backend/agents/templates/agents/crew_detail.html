@@ -1,0 +1,113 @@
+{% extends "agents/base.html" %}
+{% block title %}{{ crew.name }} - Agentes IA{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'index' %}" class="text-indigo-600 hover:text-indigo-800">&larr; Volver</a>
+</div>
+
+<div class="bg-white rounded-lg shadow border border-gray-200 p-6">
+    <div class="flex justify-between items-start">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">{{ crew.name }}</h1>
+            <span class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded mt-1 inline-block">
+                {{ crew.get_process_display }}
+            </span>
+        </div>
+        <div class="flex gap-2">
+            <a href="{% url 'crew_chat' crew.id %}"
+               class="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700">💬 Chat</a>
+            <a href="{% url 'crew_edit' crew.id %}"
+               class="bg-yellow-500 text-white px-3 py-1 rounded text-sm hover:bg-yellow-600">Editar</a>
+            <form method="POST" action="{% url 'crew_delete' crew.id %}" class="inline"
+                  hx-post="{% url 'crew_delete' crew.id %}"
+                  hx-confirm="¿Eliminar este crew?" hx-target="body">
+                {% csrf_token %}
+                <button class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600">Eliminar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Agentes -->
+    <h2 class="text-lg font-semibold text-gray-700 mt-6 mb-2">Agentes</h2>
+    <div class="grid gap-3 md:grid-cols-2">
+        {% for agent in crew.agents.all %}
+        <div class="border rounded p-3 bg-gray-50">
+            <p class="font-medium">{{ agent.name }}</p>
+            <p class="text-sm text-gray-600">{{ agent.role }}</p>
+            {% if agent.llm_config %}
+            <p class="text-xs text-gray-400 mt-1">LLM: {{ agent.llm_config.name }}</p>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-gray-400 text-sm">Sin agentes asignados</p>
+        {% endfor %}
+    </div>
+
+    <!-- Tareas -->
+    <h2 class="text-lg font-semibold text-gray-700 mt-6 mb-2">Tareas</h2>
+    <div class="space-y-2">
+        {% for task in crew.tasks.all %}
+        <div class="border rounded p-3">
+            <div class="flex justify-between">
+                <p class="font-medium">{{ task.name }}</p>
+                {% if task.agent %}
+                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">{{ task.agent.name }}</span>
+                {% endif %}
+            </div>
+            <p class="text-sm text-gray-600 mt-1">{{ task.description|truncatewords:30 }}</p>
+        </div>
+        {% empty %}
+        <p class="text-gray-400 text-sm">Sin tareas asignadas</p>
+        {% endfor %}
+    </div>
+
+    <!-- Ejecutar -->
+    <div class="mt-8 border-t pt-6">
+        <h2 class="text-lg font-semibold text-gray-700 mb-3">Ejecutar Crew</h2>
+        <form method="POST" action="{% url 'crew_run' crew.id %}"
+              hx-post="{% url 'crew_run' crew.id %}"
+              hx-target="#execution-result"
+              hx-indicator="#spinner">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="block text-sm font-medium text-gray-700">Inputs (JSON)</label>
+                <textarea name="inputs" class="w-full border rounded p-2 text-sm font-mono" rows="3">{}</textarea>
+            </div>
+            <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                ▶ Ejecutar
+            </button>
+            <span id="spinner" class="htmx-indicator ml-2 text-gray-500">Ejecutando...</span>
+        </form>
+        <div id="execution-result" class="mt-4"></div>
+    </div>
+
+    <!-- Historial -->
+    <div class="mt-8 border-t pt-6">
+        <h2 class="text-lg font-semibold text-gray-700 mb-3">Historial de Ejecuciones</h2>
+        {% for exec in crew.executions.all|slice:":10" %}
+        <div class="border rounded p-3 mb-2 text-sm flex justify-between items-center"
+             hx-get="{% url 'execution_detail' exec.id %}"
+             hx-trigger="click"
+             hx-target="#execution-result"
+             role="button">
+            <div>
+                <span class="font-medium">{{ exec.created_at|date:"d/m/Y H:i" }}</span>
+                <span class="ml-2 px-2 py-0.5 rounded text-xs
+                    {% if exec.status == 'completed' %}bg-green-100 text-green-800
+                    {% elif exec.status == 'failed' %}bg-red-100 text-red-800
+                    {% elif exec.status == 'running' %}bg-yellow-100 text-yellow-800
+                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                    {{ exec.get_status_display }}
+                </span>
+            </div>
+            {% if exec.duration_ms %}
+            <span class="text-gray-400">{{ exec.duration_ms }}ms</span>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-gray-400 text-sm">Sin ejecuciones aún</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
